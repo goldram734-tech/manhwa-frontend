@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ManhwaUZ — AI Tarjimon</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ─────────────────────────────────── */
+    :root {
+      --ink:    #0f0e17;
+      --paper:  #fffcf5;
+      --panel:  #f5f2eb;
+      --accent: #e63946;
+      --accent2:#ff6b6b;
+      --blue:   #457b9d;
+      --green:  #2d6a4f;
+      --muted:  #6b6b6b;
+      --border: #e0ddd4;
+      --white:  #ffffff;
+      --shadow: 0 4px 24px rgba(15,14,23,.10);
+      --radius: 12px;
+    }
+
+    /* ── RESET ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ───────────────────────────────────── */
+    header {
+      background: var(--ink);
+      color: var(--white);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-dot { color: var(--accent); }
+    .badge {
+      background: var(--accent);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    nav { display: flex; gap: 24px; }
+    nav a {
+      color: rgba(255,255,255,.6);
+      text-decoration: none;
+      font-size: .875rem;
+      transition: color .2s;
+    }
+    nav a:hover { color: white; }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      background: var(--ink);
+      color: white;
+      padding: 72px 32px 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 40px,
+        rgba(230,57,70,.04) 40px,
+        rgba(230,57,70,.04) 41px
+      );
+      pointer-events: none;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p {
+      color: rgba(255,255,255,.65);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+
+    /* ── STATS STRIP ──────────────────────────────── */
+    .stats-strip {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      padding: 16px 0;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: .75rem;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .5px;
+    }
+
+    /* ── MAIN WRAPPER ─────────────────────────────── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── CARD ─────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .step-num {
+      background: var(--accent);
+      color: white;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      font-size: .75rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── UPLOAD BOX ───────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+    }
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: #fff5f5;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon { font-size: 3rem; margin-bottom: 12px; }
+    .upload-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .upload-hint { font-size: .85rem; color: var(--muted); }
+    .file-chosen {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #f0faf4;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: .9rem;
+      color: var(--green);
+      font-weight: 500;
+    }
+    .file-chosen.show { display: flex; }
+
+    /* ── BACKEND URL INPUT ────────────────────────── */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .input-field {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .9rem;
+      color: var(--ink);
+      background: var(--panel);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .input-field:focus { border-color: var(--accent); background: white; }
+    .url-hint { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+    .url-hint a { color: var(--blue); text-decoration: none; }
+
+    /* ── BUTTONS ──────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .2s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgba(230,57,70,.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #c1121f;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(230,57,70,.4);
+    }
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-green {
+      background: var(--green);
+      color: white;
+    }
+    .btn-green:hover { background: #1b4332; }
+
+    /* ── PROGRESS ─────────────────────────────────── */
+    .progress-wrap {
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .progress-label { font-weight: 500; font-size: .9rem; }
+    .progress-pct {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--panel);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 100px;
+      width: 0%;
+      transition: width .4s ease;
+    }
+    .progress-status {
+      font-size: .82rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    /* ── LOG ─────────────────────────────────────── */
+    .log-box {
+      background: #0f0e17;
+      color: #a8e6a3;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 16px;
+      display: none;
+    }
+    .log-box.visible { display: block; }
+    .log-line { margin-bottom: 2px; opacity: .85; }
+    .log-line.error { color: #ff8a80; }
+    .log-line.success { color: #69f0ae; }
+
+    /* ── RESULT GRID ──────────────────────────────── */
+    .result-wrap { display: none; }
+    .result-wrap.visible { display: block; }
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .page-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .page-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .page-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .page-card-footer {
+      padding: 10px 12px;
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .82rem;
+    }
+    .page-num { font-weight: 600; color: var(--muted); }
+
+    /* ── FEATURES ─────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 32px 0 0;
+    }
+    .feat {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .feat-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .feat-title { font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+    .feat-text { font-size: .82rem; color: var(--muted); }
+
+    /* ── HOW IT WORKS ─────────────────────────────── */
+    .how-steps {
+      display: flex;
+      gap: 0;
+      counter-reset: step;
+      flex-wrap: wrap;
+    }
+    .how-step {
+      flex: 1;
+      min-width: 140px;
+      padding: 0 16px 0 0;
+      position: relative;
+    }
+    .how-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -4px;
+      top: 8px;
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+    .how-step-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: .3;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .how-step-title { font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+    .how-step-text { font-size: .8rem; color: var(--muted); }
+
+    /* ── ALERT ─────────────────────────────────────── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: .875rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-info  { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    /* ── FOOTER ────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.4);
+      text-align: center;
+      padding: 24px;
+      font-size: .8rem;
+    }
+    footer a { color: rgba(255,255,255,.6); text-decoration: none; }
+
+    /* ── RESPONSIVE ────────────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 0 16px; }
+      nav { display: none; }
+      .hero { padding: 48px 16px 40px; }
+      main { padding: 24px 16px 60px; }
+      .card { padding: 20px; }
+      .stats-strip { gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">🎌 ManhwaUZ <span class="logo-dot">.</span> <span class="badge">Beta</span></div>
+  <nav>
+    <a href="#how">Qanday ishlaydi</a>
+    <a href="#features">Xususiyatlar</a>
+    <a href="https://github.com" target="_blank">GitHub</a>
+  </nav>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <span class="hero-kicker">Vaqtni tejang · Bepul · AI-boshqaruv</span>
+  <h1>Koreys manhwani<br><em>O'zbek tiliga</em> tarjima qiling</h1>
+  <p>PDF yuklang — AI OCR, tarjima va typesetting-ni avtomatik bajaradi. 1 bob ≈ 2–5 daqiqa.</p>
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Bepul</div></div>
+    <div class="stat"><div class="stat-num">AI</div><div class="stat-label">GPT-4o tarjima</div></div>
+    <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Sahifalar/bob</div></div>
+  </div>
+</section>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- ERROR ALERT -->
+  <div class="alert alert-error" id="alertError"></div>
+  <div class="alert alert-info"  id="alertInfo"></div>
+
+  <!-- STEP 1: Backend URL -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">1</span>
+      Backend URL kiriting (Render.com)
+    </div>
+    <div class="input-group">
+      <input
+        type="url"
+        id="backendUrl"
+        class="input-field"
+        placeholder="https://manhwa-translator-api.onrender.com"
+        value=""
+      />
+      <button class="btn btn-secondary" onclick="testBackend()">🔗 Test</button>
+    </div>
+    <p class="url-hint">
+      Render.com-da deploy qiling, URL-ni kiriting.
+      <a href="https://render.com" target="_blank">→ Render.com (bepul)</a>
+    </p>
+  </div>
+
+  <!-- STEP 2: Upload -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">2</span>
+      Manhwa PDF yuklang
+    </div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".pdf" />
+      <div class="upload-icon">📄</div>
+      <div class="upload-title">PDF-ni bu yerga tashlang yoki bosing</div>
+      <div class="upload-hint">Maksimal 50 MB · Bir bob (chapter)</div>
+    </div>
+    <div class="file-chosen" id="fileChosen">
+      ✅ <span id="fileName"></span>
+    </div>
+  </div>
+
+  <!-- STEP 3: Translate -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">3</span>
+      Tarjimani boshlang
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-header">
+        <span class="progress-label" id="progressLabel">Tayyorlanmoqda...</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-status" id="progressStatus"></div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <button class="btn btn-primary" id="translateBtn" onclick="startTranslation()" disabled>
+      ⚡ Tarjimani Boshlash
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="card">
+      <div class="card-title">🎉 Tarjima tayyor!</div>
+      <div class="result-actions">
+        <button class="btn btn-green" onclick="downloadAll()">📥 Barchasini yuklab olish</button>
+        <button class="btn btn-secondary" onclick="resetAll()">🔄 Yangi tarjima</button>
+      </div>
+      <div class="pages-grid" id="pagesGrid"></div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div id="how" style="margin-top: 40px;">
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;margin-bottom:24px;">
+      Qanday ishlaydi?
+    </h2>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-step-num">01</div>
+        <div class="how-step-title">PDF → Rasm</div>
+        <div class="how-step-text">PyMuPDF bilan har sahifa PNG formatga o'tkaziladi</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">02</div>
+        <div class="how-step-title">OCR</div>
+        <div class="how-step-text">OCR.space API koreys matnni va koordinatalarni aniqlaydi</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">03</div>
+        <div class="how-step-title">AI Tarjima</div>
+        <div class="how-step-text">Puter.js orqali GPT-4o manga kontekstini hisobga olib tarjima qiladi</div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">04</div>
+        <div class="how-step-title">Typesetting</div>
+        <div class="how-step-text">Backend original joy ustiga o'zbek matnini joylaydi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div id="features">
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon">🆓</div>
+        <div class="feat-title">100% Bepul</div>
+        <div class="feat-text">OCR.space bepul, Puter.js bepul, Render.com bepul tier</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🤖</div>
+        <div class="feat-title">GPT-4o</div>
+        <div class="feat-text">Manga kontekstini tushunadigan AI tarjima</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📦</div>
+        <div class="feat-title">Batch</div>
+        <div class="feat-text">Bir bobda 20 sahifagacha avtomatik</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⬇️</div>
+        <div class="feat-title">Download</div>
+        <div class="feat-text">PNG formatda yuklab oling, Telegram kanalga tashlang</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  ManhwaUZ © 2025 · Built with Puter.js + OCR.space + PyMuPDF ·
+  <a href="https://github.com" target="_blank">GitHub</a>
+</footer>
+
+<!-- ── SCRIPT ── -->
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let selectedFile = null;
+let resultPages  = [];   // { index, base64 }
+let BACKEND_URL  = "";
+
+// ─────────────────────────────────────────────
+// DOM HELPERS
+// ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function setProgress(pct, label, status) {
+  $("progressBar").style.width = pct + "%";
+  $("progressPct").textContent  = pct + "%";
+  $("progressLabel").textContent = label || "";
+  $("progressStatus").textContent = status || "";
+}
+
+function log(msg, type = "") {
+  const box = $("logBox");
+  box.classList.add("visible");
+  const line = document.createElement("div");
+  line.className = "log-line " + type;
+  line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showError(msg) {
+  const el = $("alertError");
+  el.textContent = "❌ " + msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 8000);
+}
+
+function showInfo(msg) {
+  const el = $("alertInfo");
+  el.textContent = "ℹ️ " + msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 5000);
+}
+
+// ─────────────────────────────────────────────
+// FILE INPUT
+// ─────────────────────────────────────────────
+const fileInput = $("fileInput");
+const uploadZone = $("uploadZone");
+
+fileInput.addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (f) setFile(f);
+});
+
+uploadZone.addEventListener("dragover", e => {
+  e.preventDefault();
+  uploadZone.classList.add("drag-over");
+});
+uploadZone.addEventListener("dragleave", () => {
+  uploadZone.classList.remove("drag-over");
+});
+uploadZone.addEventListener("drop", e => {
+  e.preventDefault();
+  uploadZone.classList.remove("drag-over");
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.toLowerCase().endsWith(".pdf")) setFile(f);
+  else showError("Faqat PDF fayl qabul qilinadi");
+});
+
+function setFile(f) {
+  selectedFile = f;
+  $("fileName").textContent = f.name + " (" + (f.size / 1024 / 1024).toFixed(1) + " MB)";
+  $("fileChosen").classList.add("show");
+  checkReady();
+}
+
+$("backendUrl").addEventListener("input", checkReady);
+
+function checkReady() {
+  const url = $("backendUrl").value.trim();
+  BACKEND_URL = url;
+  $("translateBtn").disabled = !(selectedFile && url);
+}
+
+// ─────────────────────────────────────────────
+// TEST BACKEND
+// ─────────────────────────────────────────────
+async function testBackend() {
+  const url = $("backendUrl").value.trim();
+  if (!url) { showError("Avval URL kiriting"); return; }
+  try {
+    const r = await fetch(url + "/health");
+    const d = await r.json();
+    if (d.status === "ok") showInfo("✅ Backend ulangan: " + d.service);
+    else showError("Backend javob bermadi");
+  } catch (e) {
+    showError("Backend ulanmadi: " + e.message);
+  }
+}
+
+// ─────────────────────────────────────────────
+// MAIN FLOW
+// ─────────────────────────────────────────────
+async function startTranslation() {
+  if (!selectedFile || !BACKEND_URL) return;
+
+  // Reset
+  resultPages = [];
+  $("pagesGrid").innerHTML = "";
+  $("resultWrap").classList.remove("visible");
+  $("logBox").innerHTML = "";
+  $("translateBtn").disabled = true;
+  $("progressWrap").classList.add("visible");
+  setProgress(0, "Boshlash...", "");
+
+  try {
+    // ── STEP 1: PDF → Images ──────────────────
+    log("PDF → PNG konvertatsiya boshlanmoqda...");
+    setProgress(5, "PDF → Rasm", "Backend-ga PDF yuborilmoqda...");
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    const convResp = await fetch(BACKEND_URL + "/convert-pdf", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!convResp.ok) {
+      const err = await convResp.json();
+      throw new Error(err.error || "PDF konvertatsiya xatosi");
+    }
+
+    const convData = await convResp.json();
+    const pages = convData.pages;
+    log(`✅ ${pages.length} sahifa konvertatsiya qilindi`, "success");
+    setProgress(15, "PDF → Rasm", `${pages.length} sahifa topildi`);
+
+    // ── STEP 2-4: Per-page OCR → Translate → Typeset ──
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const pct  = 15 + Math.round(((i + 1) / pages.length) * 80);
+
+      // OCR
+      setProgress(pct, `Sahifa ${i+1}/${pages.length}`, "OCR (matn aniqlash)...");
+      log(`Sahifa ${i+1}: OCR boshlanmoqda...`);
+
+      const ocrResp = await fetch(BACKEND_URL + "/ocr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ base64: page.base64 }),
+      });
+      const ocrData = await ocrResp.json();
+      log(`Sahifa ${i+1}: ${ocrData.lines?.length || 0} matn qatori aniqlandi`);
+
+      if (!ocrData.lines || ocrData.lines.length === 0) {
+        // Matn yo'q — original rasmni qo'shish
+        resultPages.push({ index: i, base64: page.base64 });
+        log(`Sahifa ${i+1}: Matn yo'q — o'tkazib yuborildi`, "error");
+        continue;
+      }
+
+      // TRANSLATION — Puter.js GPT-4o (real, bepul)
+      setProgress(pct, `Sahifa ${i+1}/${pages.length}`, "AI tarjima (GPT-4o)...");
+      log(`Sahifa ${i+1}: GPT-4o tarjima boshlanmoqda...`);
+
+      const translations = [];
+      for (const lineObj of ocrData.lines) {
+        if (!lineObj.text.trim()) continue;
+        const uzText = await translateLine(lineObj.text);
+        translations.push({ ...lineObj, translated: uzText });
+      }
+      log(`Sahifa ${i+1}: ${translations.length} qator tarjima qilindi`, "success");
+
+      // TYPESET
+      setProgress(pct, `Sahifa ${i+1}/${pages.length}`, "Matn joylashtirish...");
+      log(`Sahifa ${i+1}: Typesetting...`);
+
+      const tsResp = await fetch(BACKEND_URL + "/typeset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ base64: page.base64, translations }),
+      });
+      const tsData = await tsResp.json();
+
+      if (tsData.base64) {
+        resultPages.push({ index: i, base64: tsData.base64 });
+        log(`Sahifa ${i+1}: ✅ Tayyor`, "success");
+      } else {
+        resultPages.push({ index: i, base64: page.base64 });
+        log(`Sahifa ${i+1}: Typesetting xatosi — original saqlandi`, "error");
+      }
+    }
+
+    // ── DONE ──────────────────────────────────
+    setProgress(100, "Tarjima tayyor! 🎉", `${resultPages.length} sahifa tayyor`);
+    log(`✅ Barchasi tayyor! ${resultPages.length} sahifa`, "success");
+    displayResults();
+
+  } catch (err) {
+    console.error(err);
+    log("XATO: " + err.message, "error");
+    showError(err.message);
+    setProgress(0, "Xatolik", err.message);
+  } finally {
+    $("translateBtn").disabled = false;
+  }
+}
+
+// ─────────────────────────────────────────────
+// PUTER.JS — GPT-4o TARJIMA (real, bepul)
+// ─────────────────────────────────────────────
+async function translateLine(koreysText) {
+  if (!koreysText.trim()) return "";
+  try {
+    const resp = await puter.ai.chat(
+      `Sen manga/manhwa tarjimonisan. Quyidagi koreys matnni O'zbek tiliga tarjima qil.
+Muhim: faqat tarjimani yoz, hech qanday tushuntirish yoki qo'shimcha so'z yo'q.
+Dialogdagi ifodalar va tovushlarni ham tarjima qil (masalan: "아아아" → "Aaaa").
+
+Koreys matni: ${koreysText}`,
+      { model: "gpt-4o" }
+    );
+    // Puter.js response format
+    if (typeof resp === "string") return resp.trim();
+    if (resp?.message?.content) return resp.message.content.trim();
+    if (resp?.content) return resp.content.trim();
+    return koreysText; // fallback
+  } catch (e) {
+    console.warn("Tarjima xatosi:", e);
+    return koreysText; // xato bo'lsa original matni qaytarish
+  }
+}
+
+// ─────────────────────────────────────────────
+// DISPLAY RESULTS
+// ─────────────────────────────────────────────
+function displayResults() {
+  const grid = $("pagesGrid");
+  grid.innerHTML = "";
+
+  resultPages.forEach(page => {
+    const card = document.createElement("div");
+    card.className = "page-card";
+
+    const img = document.createElement("img");
+    img.src = "data:image/png;base64," + page.base64;
+    img.alt = `Sahifa ${page.index + 1}`;
+    img.loading = "lazy";
+
+    const footer = document.createElement("div");
+    footer.className = "page-card-footer";
+    footer.innerHTML = `
+      <span class="page-num">Sahifa ${page.index + 1}</span>
+      <button class="btn btn-secondary" style="padding:4px 12px;font-size:.78rem;"
+        onclick="downloadPage(${page.index})">⬇️</button>
+    `;
+    card.appendChild(img);
+    card.appendChild(footer);
+    grid.appendChild(card);
+  });
+
+  $("resultWrap").classList.add("visible");
+  $("resultWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ─────────────────────────────────────────────
+// DOWNLOAD
+// ─────────────────────────────────────────────
+function downloadPage(index) {
+  const page = resultPages.find(p => p.index === index);
+  if (!page) return;
+  const link = document.createElement("a");
+  link.href = "data:image/png;base64," + page.base64;
+  link.download = `manhwa_uz_page_${index + 1}.png`;
+  link.click();
+}
+
+function downloadAll() {
+  resultPages.forEach((page, i) => {
+    setTimeout(() => downloadPage(page.index), i * 300);
+  });
+}
+
+// ─────────────────────────────────────────────
+// RESET
+// ─────────────────────────────────────────────
+function resetAll() {
+  selectedFile = null;
+  resultPages  = [];
+  fileInput.value = "";
+  $("fileChosen").classList.remove("show");
+  $("progressWrap").classList.remove("visible");
+  $("resultWrap").classList.remove("visible");
+  $("logBox").innerHTML = "";
+  $("logBox").classList.remove("visible");
+  $("translateBtn").disabled = true;
+  setProgress(0, "", "");
+}
+</script>
+
+</body>
+</html>
